@@ -50,7 +50,22 @@ public static class DelayUtil
         if (delay <= TimeSpan.Zero)
             return CompletedOrCanceled(cancellationToken);
 
-        return new ValueTask(Task.Delay(delay, cancellationToken));
+        if (delay.TotalMilliseconds <= int.MaxValue)
+            return new ValueTask(Task.Delay(delay, cancellationToken));
+
+        return DelayLong(delay, cancellationToken);
+    }
+
+    private static async ValueTask DelayLong(TimeSpan remaining, CancellationToken cancellationToken)
+    {
+        TimeSpan chunk = TimeSpan.FromMilliseconds(int.MaxValue);
+        while (remaining > chunk)
+        {
+            await Task.Delay(chunk, cancellationToken).ConfigureAwait(false);
+            remaining -= chunk;
+        }
+
+        await Task.Delay(remaining, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -145,13 +160,7 @@ public static class DelayUtil
         if (seconds <= 0d)
             return CompletedOrCanceled(cancellationToken);
 
-        double msDouble = seconds * 1000d;
-        int ms = msDouble >= int.MaxValue ? int.MaxValue : (int)msDouble;
-
-        if (ms <= 0)
-            return CompletedOrCanceled(cancellationToken);
-
-        return new ValueTask(Task.Delay(ms, cancellationToken));
+        return Delay(TimeSpan.FromSeconds(seconds), cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -179,7 +188,7 @@ public static class DelayUtil
         if (toWait <= TimeSpan.Zero)
             return CompletedOrCanceled(cancellationToken);
 
-        return new ValueTask(Task.Delay(toWait, cancellationToken));
+        return Delay(toWait, cancellationToken: cancellationToken);
     }
 
     /// <summary>
