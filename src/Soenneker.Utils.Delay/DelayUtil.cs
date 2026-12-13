@@ -50,7 +50,7 @@ public static class DelayUtil
         if (delay <= TimeSpan.Zero)
             return CompletedOrCanceled(cancellationToken);
 
-        if (delay.TotalMilliseconds <= int.MaxValue)
+        if (delay.Ticks <= int.MaxValue * TimeSpan.TicksPerMillisecond)
             return new ValueTask(Task.Delay(delay, cancellationToken));
 
         return DelayLong(delay, cancellationToken);
@@ -142,9 +142,6 @@ public static class DelayUtil
         if (logger != null)
             DelayLog.BackoffDelay(logger, delay * _msToSeconds, attempt);
 
-        if (delay <= 0)
-            return CompletedOrCanceled(cancellationToken);
-
         return new ValueTask(Task.Delay(delay, cancellationToken));
     }
 
@@ -184,9 +181,6 @@ public static class DelayUtil
 
         if (logger != null)
             DelayLog.DelayingUntil(logger, target, toWait.TotalSeconds);
-
-        if (toWait <= TimeSpan.Zero)
-            return CompletedOrCanceled(cancellationToken);
 
         return Delay(toWait, cancellationToken: cancellationToken);
     }
