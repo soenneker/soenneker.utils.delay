@@ -46,6 +46,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Utils.Random" Version="11.0.155" />
+        <PackageReference Include="Soenneker.Utils.Random" Version="11.0.156" />
     </ItemGroup>
 </Project>
