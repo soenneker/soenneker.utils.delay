@@ -47,8 +47,11 @@ public static class DelayUtil
         if (logger != null)
             DelayLog.DelayingSeconds(logger, delay.TotalSeconds);
 
+        if (cancellationToken.IsCancellationRequested)
+            return ValueTask.FromCanceled(cancellationToken);
+
         if (delay <= TimeSpan.Zero)
-            return CompletedOrCanceled(cancellationToken);
+            return ValueTask.CompletedTask;
 
         if (delay.Ticks <= int.MaxValue * TimeSpan.TicksPerMillisecond)
             return new ValueTask(Task.Delay(delay, cancellationToken));
